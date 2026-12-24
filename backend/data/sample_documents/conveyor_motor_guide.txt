@@ -1,0 +1,17 @@
+ILLUSTRATIVE DEMO DOCUMENT — NOT AN OFFICIAL OEM OR SAFETY MANUAL
+OpsFlo AI Sample Reference: Conveyor Motor & Overheating Checklist
+
+1. Overheating Symptoms
+If an industrial conveyor motor feels unusually hot, smells of warm insulation, or trips its thermal overload relay, stop the line using your facility's approved lockout/tagout procedure before inspecting.
+
+2. Cooling and Airflow Checks
+Verify that cooling fan blades are intact and free of dust buildup. Confirm intake vents and shroud louvers are unobstructed and ambient room temperature is within normal operating limits.
+
+3. Mechanical Load Checks
+Inspect conveyor belt tension and look for jammed rollers, misaligned pulleys, or seized bearings that force the drive motor to draw excessive current. Rotate the shaft manually only after energy isolation.
+
+4. Electrical Checks
+Review motor phase current readings against nameplate ratings, check for loose terminal connections, and verify contactor contacts show no signs of severe pitting or arcing.
+
+5. Preventive Follow-Up
+Document temperature readings, abnormal noise descriptions, and vibration trends in the maintenance log so recurring issues can be scheduled before unexpected shutdowns occur.

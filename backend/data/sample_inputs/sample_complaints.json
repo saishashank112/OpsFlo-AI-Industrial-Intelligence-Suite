@@ -1,0 +1,22 @@
+[
+  {
+    "label": "Mechanical / High",
+    "complaint": "The conveyor belt has suddenly stopped and the motor is making an unusual noise."
+  },
+  {
+    "label": "Electrical / High",
+    "complaint": "Main breaker tripped twice and faint smoke came from the electrical panel."
+  },
+  {
+    "label": "Sensor / Medium",
+    "complaint": "The proximity sensor signal is flickering and giving inconsistent readings."
+  },
+  {
+    "label": "Mechanical / Low",
+    "complaint": "Minor paint scuff on the conveyor guard door noted during routine inspection."
+  },
+  {
+    "label": "Unknown / Low",
+    "complaint": "Something seems slightly unusual near station four, please check."
+  }
+]

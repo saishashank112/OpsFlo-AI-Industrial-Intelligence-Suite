@@ -1,0 +1,235 @@
+@import "tailwindcss";
+
+:root {
+  /* Core OpsFlo AI reference palette */
+  --navy-950: #06122e;
+  --navy-900: #0a1b42;
+  --navy-800: #112759;
+
+  --blue-primary: #1463f3;
+  --blue-hover: #0e52d4;
+  --blue-soft: #edf4ff;
+  --blue-border: #c6dcff;
+
+  --bg-app: #f4f7fc;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f1f5fb;
+
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+
+  --border-subtle: #e3e9f2;
+  --border-strong: #cdd6e5;
+
+  /* Category / semantic accents matching reference images */
+  --purple-bg: #f3efff;
+  --purple-text: #6d28d9;
+  --purple-border: #ddd6fe;
+
+  --teal-bg: #e7f8f6;
+  --teal-text: #0f766e;
+  --teal-border: #99e5dc;
+
+  --amber-bg: #fff5e3;
+  --amber-text: #b45309;
+  --amber-border: #fbdba7;
+
+  --rose-bg: #ffeef0;
+  --rose-text: #d92d3a;
+  --rose-border: #fcc9ce;
+
+  --green-bg: #e8f8ee;
+  --green-text: #15803d;
+  --green-border: #b3e5c5;
+
+  /* Compatibility aliases for shared components */
+  --accent-soft: var(--blue-soft);
+  --accent-border: var(--blue-border);
+  --teal-soft: var(--teal-bg);
+  --amber-soft: var(--amber-bg);
+  --danger-soft: var(--rose-bg);
+  --danger-border: var(--rose-border);
+
+  --shadow-xs: 0 1px 2px rgba(10, 27, 66, 0.04);
+  --shadow-card: 0 1px 3px rgba(10, 27, 66, 0.05), 0 1px 2px rgba(10, 27, 66, 0.03);
+  --shadow-md: 0 10px 30px rgba(10, 27, 66, 0.14);
+  --shadow-panel: 0 6px 24px rgba(10, 27, 66, 0.08), 0 2px 6px rgba(10, 27, 66, 0.04);
+
+  --radius-control: 10px;
+  --radius-card: 14px;
+  --radius-panel: 16px;
+
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system,
+    BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco,
+    Consolas, monospace;
+}
+
+html,
+body {
+  background-color: var(--bg-app);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  overflow-x: clip;
+}
+
+code,
+pre,
+.font-mono {
+  font-family: var(--font-mono);
+}
+
+:where(a:any-link, button, input, textarea, select, [tabindex="0"]):focus-visible {
+  outline: 2px solid var(--blue-primary);
+  outline-offset: 2px;
+}
+
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* Signature white surface cards from reference screenshots */
+.ops-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.ops-panel {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-panel);
+}
+
+/* Deep navy sidebar background matching Images 2–6 */
+.ops-sidebar-bg {
+  background: linear-gradient(180deg, #0b1f4d 0%, #071638 62%, #05112c 100%);
+}
+
+/* Pastel KPI cards matching Images 2, 4, 5 */
+.ops-kpi-blue {
+  background: linear-gradient(135deg, #ffffff 42%, #e9f2ff 100%);
+  border: 1px solid #d7e5fb;
+}
+.ops-kpi-rose {
+  background: linear-gradient(135deg, #ffffff 42%, #fff0f1 100%);
+  border: 1px solid #f7d8dc;
+}
+.ops-kpi-amber {
+  background: linear-gradient(135deg, #ffffff 42%, #fff6e5 100%);
+  border: 1px solid #f6e1b9;
+}
+.ops-kpi-green {
+  background: linear-gradient(135deg, #ffffff 42%, #e8f8ee 100%);
+  border: 1px solid #c9ebd5;
+}
+
+/* Landing capability cards matching Image 1 */
+.ops-cap-blue {
+  background: linear-gradient(155deg, #ffffff 55%, #edf4ff 100%);
+  border: 1px solid #dbe7fa;
+}
+.ops-cap-purple {
+  background: linear-gradient(155deg, #ffffff 55%, #f4efff 100%);
+  border: 1px solid #e5dbfc;
+}
+.ops-cap-amber {
+  background: linear-gradient(155deg, #ffffff 55%, #fff5e6 100%);
+  border: 1px solid #f7e4c4;
+}
+
+/* Keyboard keycap badge */
+.ops-kbd {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background-color: #ffffff;
+  padding: 1px 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+/* Restrained entrance motion */
+@keyframes ops-fade-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ops-enter {
+  animation: ops-fade-rise 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ops-enter {
+    animation: none;
+  }
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* Custom sleek scrollbars */
+.ops-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.ops-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.ops-scroll::-webkit-scrollbar-thumb {
+  background: #c5d0e1;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+.ops-scroll::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+/* Skeleton shimmer */
+@keyframes ops-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+.ops-skeleton {
+  border-radius: 8px;
+  background: linear-gradient(90deg, #eef2f8 25%, #e1e8f3 50%, #eef2f8 75%);
+  background-size: 200% 100%;
+  animation: ops-shimmer 1.4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ops-skeleton {
+    animation: none;
+    background: #eef2f8;
+  }
+}

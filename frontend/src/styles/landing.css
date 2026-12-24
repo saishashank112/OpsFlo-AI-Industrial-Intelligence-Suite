@@ -1,0 +1,197 @@
+/* Scoped styles for the OpsFlo AI public landing page (/).
+   Never imports into or mutates the workspace UI. */
+
+.ops-landing {
+  --lp-navy-950: #050f26;
+  --lp-navy-900: #0a1b42;
+  --lp-navy-800: #11285c;
+  --lp-blue: #1463f3;
+  --lp-blue-hover: #0e52d4;
+  --lp-blue-tint: #edf4ff;
+  --lp-blue-line: #c6dcff;
+  --lp-amber: #d97706;
+  --lp-amber-bright: #f59e0b;
+  --lp-amber-tint: #fff7e6;
+  --lp-ink: #0b162e;
+  --lp-body: #42526b;
+  --lp-muted: #64748b;
+  --lp-line: #e2e8f2;
+  --lp-surface: #ffffff;
+  --lp-canvas: #f5f8fd;
+  scroll-behavior: smooth;
+}
+
+/* Subtle engineering blueprint grid used calmly inside hero & CTA bands */
+.ops-lp-grid {
+  background-image:
+    linear-gradient(to right, rgba(20, 99, 243, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(20, 99, 243, 0.055) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.ops-lp-grid-dark {
+  background-image:
+    linear-gradient(to right, rgba(148, 184, 255, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 184, 255, 0.08) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+/* Hero full-bleed industrial photography treatment */
+.ops-lp-hero-shell {
+  background-color: #06122e;
+}
+
+.ops-lp-hero-photo {
+  object-fit: cover;
+  object-position: 72% center;
+}
+
+/* Balanced dark-navy overlay: crisp text contrast on the left, machinery vivid on the right */
+.ops-lp-hero-overlay {
+  background:
+    linear-gradient(
+      90deg,
+      rgba(5, 15, 38, 0.94) 0%,
+      rgba(6, 18, 46, 0.84) 36%,
+      rgba(6, 18, 46, 0.42) 66%,
+      rgba(6, 18, 46, 0.16) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(5, 15, 38, 0.42) 0%,
+      rgba(5, 15, 38, 0) 28%,
+      rgba(5, 15, 38, 0) 72%,
+      rgba(5, 15, 38, 0.82) 100%
+    );
+}
+
+/* Subtle cool-blue overhead industrial edge sheen */
+.ops-lp-hero-vignette {
+  background: radial-gradient(
+    ellipse 55% 60% at 80% 30%,
+    rgba(96, 165, 250, 0.10) 0%,
+    rgba(5, 15, 38, 0) 70%
+  );
+}
+
+/* On narrow mobile screens, darken overlay slightly so white copy stays high contrast over machinery */
+@media (max-width: 767px) {
+  .ops-lp-hero-photo {
+    object-position: 62% center;
+  }
+  .ops-lp-hero-overlay {
+    background:
+      linear-gradient(
+        180deg,
+        rgba(5, 15, 38, 0.86) 0%,
+        rgba(6, 18, 46, 0.72) 55%,
+        rgba(5, 15, 38, 0.90) 100%
+      );
+  }
+}
+
+/* Deep navy industrial band (Safety & Trust + Final CTA) */
+.ops-lp-navy-band {
+  background:
+    radial-gradient(ellipse 65% 70% at 15% 20%, rgba(20, 99, 243, 0.24) 0%, rgba(20, 99, 243, 0) 62%),
+    radial-gradient(ellipse 40% 55% at 88% 82%, rgba(245, 158, 11, 0.12) 0%, rgba(245, 158, 11, 0) 60%),
+    linear-gradient(160deg, #071433 0%, #050d22 55%, #081a40 100%);
+}
+
+/* Layered product showcase shadows — crisp neutral navy depth (used by lower Product Experience section) */
+.ops-lp-window {
+  box-shadow:
+    0 28px 64px -12px rgba(7, 20, 51, 0.22),
+    0 8px 20px -6px rgba(7, 20, 51, 0.10),
+    0 0 0 1px rgba(15, 23, 42, 0.08);
+}
+
+/* Lightweight entrance on load */
+@keyframes lp-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ops-lp-enter {
+  animation: lp-rise 520ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.ops-lp-delay-1 {
+  animation-delay: 80ms;
+}
+.ops-lp-delay-2 {
+  animation-delay: 160ms;
+}
+.ops-lp-delay-3 {
+  animation-delay: 240ms;
+}
+
+/* Connecting flow dash animation on the How It Works SVG line */
+@keyframes lp-flow-dash {
+  to {
+    stroke-dashoffset: -36;
+  }
+}
+
+.ops-lp-flow-line {
+  stroke-dasharray: 6 6;
+  animation: lp-flow-dash 2.8s linear infinite;
+}
+
+/* Scroll-triggered reveals:
+   Native CSS View Timeline progressive enhancement (Modern Web Guidance),
+   defaulting to fully visible for older browsers & reduced-motion users. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes lp-scroll-in {
+      from {
+        opacity: 0.15;
+        transform: translateY(18px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .ops-lp-reveal {
+      animation: lp-scroll-in auto linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 65%;
+    }
+  }
+}
+
+/* Respect reduced motion globally */
+@media (prefers-reduced-motion: reduce) {
+  .ops-landing {
+    scroll-behavior: auto;
+  }
+  .ops-lp-enter,
+  .ops-lp-reveal,
+  .ops-lp-flow-line {
+    animation: none !important;
+  }
+}
+
+/* Crisp tabular numeral helper */
+.ops-lp-tabnums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle JS fallback reveal state (only applied when native view-timeline isn't supported) */
+.ops-lp-io-pending {
+  opacity: 0.01;
+  transform: translateY(16px);
+  transition: opacity 420ms cubic-bezier(0.2, 0.8, 0.2, 1), transform 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.ops-lp-io-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
