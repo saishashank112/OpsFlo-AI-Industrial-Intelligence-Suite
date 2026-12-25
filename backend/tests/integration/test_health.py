@@ -102,3 +102,16 @@ def test_cors_header_allows_configured_frontend_origin(client: TestClient) -> No
     )
     assert response.status_code == 200
     assert response.headers.get("access-control-allow-origin") == "http://localhost:5173"
+
+
+def test_cors_origins_list_strips_trailing_slashes_and_whitespace() -> None:
+    from app.core.config import Settings
+
+    cfg = Settings(
+        cors_origins=" https://opsflo-ai.vercel.app/ , https://preview.opsflo.vercel.app// , http://localhost:5173 "
+    )
+    assert cfg.cors_origins_list == [
+        "https://opsflo-ai.vercel.app",
+        "https://preview.opsflo.vercel.app",
+        "http://localhost:5173",
+    ]

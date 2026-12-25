@@ -61,7 +61,11 @@ export default function SystemStatus() {
           ? live.data?.status || "alive"
           : "offline",
       message: live?.ok
-        ? `FastAPI process active (uptime ${live.data?.uptime_seconds?.toFixed(1) ?? "0.0"}s).`
+        ? `FastAPI process active (uptime ${
+            typeof live.data?.uptime_seconds === "number"
+              ? live.data.uptime_seconds.toFixed(1)
+              : "0.0"
+          }s).`
         : "Liveness probe unreachable.",
     },
     {
@@ -209,9 +213,12 @@ export default function SystemStatus() {
         </div>
         <span className="text-[#64748b]">
           {detailed?.ok
-            ? `${detailed.data.service} · Checked ${new Date(
-                detailed.data.timestamp
-              ).toLocaleTimeString()}`
+            ? `${detailed.data?.service || "opsflo-ai-backend"} · Checked ${
+                detailed.data?.timestamp &&
+                !Number.isNaN(new Date(detailed.data.timestamp).getTime())
+                  ? new Date(detailed.data.timestamp).toLocaleTimeString()
+                  : "just now"
+              }`
             : "Confirm FastAPI is running on the configured URL."}
         </span>
       </div>
