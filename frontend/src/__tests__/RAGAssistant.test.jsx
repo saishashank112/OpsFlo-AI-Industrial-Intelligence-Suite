@@ -86,11 +86,101 @@ describe("Phase 8 RAG Grounded Maintenance Assistant UI", () => {
     });
     expect(screen.getByText(GROUNDED_RESPONSE.answer)).toBeInTheDocument();
     const evidencePanel = screen.getByRole("complementary", { name: /sources and evidence/i });
+    expect(within(evidencePanel).getByText("1 source")).toBeInTheDocument();
     expect(within(evidencePanel).getByText("motor_guide.pdf")).toBeInTheDocument();
     expect(within(evidencePanel).getByText("Page 2")).toBeInTheDocument();
+    expect(within(evidencePanel).getByText(/doc: doc1/i)).toBeInTheDocument();
+    expect(within(evidencePanel).getByText(/chunk: doc1_chunk_0000/i)).toBeInTheDocument();
+    expect(
+      within(evidencePanel).getByText(/verify cooling fan blades are intact/i)
+    ).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: /new chat/i }));
     expect(screen.queryByText(GROUNDED_RESPONSE.answer)).not.toBeInTheDocument();
+    expect(within(evidencePanel).getByText("0 sources")).toBeInTheDocument();
+  });
+
+  it("synchronizes multiple sources and allows selecting specific evidence cards", async () => {
+    const multiSourceResponse = {
+      query: "Summarize motor and sensor checks.",
+      answer_status: "answered",
+      answer: "Check motor fan vents and verify sensor mounting brackets.",
+      retrieval_count: 2,
+      grounding_status: "grounded",
+      message: "Grounded.",
+      citations: [
+        {
+          chunk_id: "motor_chunk_0000",
+          document_id: "doc-motor",
+          filename: "conveyor_motor_guide.txt",
+          page_number: null,
+          excerpt: "Verify cooling fan blades are free of dust.",
+        },
+        {
+          chunk_id: "sensor_chunk_0001",
+          document_id: "doc-sensor",
+          filename: "sensor_inspection_notes.pdf",
+          page_number: 1,
+          excerpt: "Verify mounting brackets are tight and sensor faces are clean.",
+        },
+      ],
+    };
+    const insufficientResponse = {
+      query: "What is the torque rating?",
+      answer_status: "insufficient_evidence",
+      answer: "No torque specification found in uploaded documents.",
+      retrieval_count: 0,
+      grounding_status: "insufficient_evidence",
+      message: "Insufficient evidence.",
+      citations: [],
+    };
+
+    ragService.askRagAssistant
+      .mockResolvedValueOnce(multiSourceResponse)
+      .mockResolvedValueOnce(insufficientResponse);
+
+    render(<App />);
+    const input = screen.getByLabelText(/ask a maintenance question/i);
+    const askBtn = screen.getByRole("button", { name: /ask assistant/i });
+
+    // First question with 2 sources
+    fireEvent.change(input, { target: { value: multiSourceResponse.query } });
+    fireEvent.click(askBtn);
+
+    const evidencePanel = screen.getByRole("complementary", { name: /sources and evidence/i });
+    await waitFor(() => {
+      expect(within(evidencePanel).getByText("2 sources")).toBeInTheDocument();
+    });
+    expect(within(evidencePanel).getByText("conveyor_motor_guide.txt")).toBeInTheDocument();
+    expect(within(evidencePanel).getByText("sensor_inspection_notes.pdf")).toBeInTheDocument();
+
+    // Clicking second inline source chip highlights the second evidence card
+    const conversation = screen.getByRole("region", { name: /conversation history/i });
+    const sensorChip = within(conversation).getByRole("button", {
+      name: /sensor_inspection_notes\.pdf/i,
+    });
+    fireEvent.click(sensorChip);
+    const cards = within(evidencePanel).getAllByRole("button");
+    expect(cards[1]).toHaveAttribute("aria-pressed", "true");
+    expect(cards[0]).toHaveAttribute("aria-pressed", "false");
+
+    // Second question returns insufficient evidence -> panel switches cleanly to 0 sources
+    fireEvent.change(input, { target: { value: insufficientResponse.query } });
+    fireEvent.click(askBtn);
+    await waitFor(() => {
+      expect(within(evidencePanel).getByText("0 sources")).toBeInTheDocument();
+    });
+    expect(
+      within(evidencePanel).getByText(/no supporting evidence for this answer/i)
+    ).toBeInTheDocument();
+
+    // Focusing back on the first grounded message restores its 2 sources cleanly
+    fireEvent.click(screen.getByText(multiSourceResponse.answer));
+    await waitFor(() => {
+      expect(within(evidencePanel).getByText("2 sources")).toBeInTheDocument();
+    });
+    expect(within(evidencePanel).getByText(/doc: doc-motor/i)).toBeInTheDocument();
+    expect(within(evidencePanel).getByText(/doc: doc-sensor/i)).toBeInTheDocument();
   });
 
   it("displays insufficient evidence warning honestly", async () => {
@@ -112,8 +202,13 @@ describe("Phase 8 RAG Grounded Maintenance Assistant UI", () => {
 
     await waitFor(() => {
       expect(screen.getByText("Insufficient Evidence")).toBeInTheDocument();
+      expect(screen.getByText(/do not specify the torque rating/i)).toBeInTheDocument();
     });
-    expect(screen.getByText(/do not specify the torque rating/i)).toBeInTheDocument();
+    const evidencePanel = screen.getByRole("complementary", { name: /sources and evidence/i });
+    expect(within(evidencePanel).getByText("0 sources")).toBeInTheDocument();
+    expect(
+      within(evidencePanel).getByText(/no supporting evidence for this answer/i)
+    ).toBeInTheDocument();
   });
 
   it("shows empty document state linking to Document Library when 0 indexed docs", async () => {

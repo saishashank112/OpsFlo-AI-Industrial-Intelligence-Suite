@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
@@ -30,16 +30,31 @@ const EXAMPLE_QUESTIONS = [
 
 const MAX_QUERY_LENGTH = 1000;
 
-function EvidenceCard({ citation, index, highlighted }) {
+function getMessageCitations(entry) {
+  const raw = entry?.response?.citations;
+  return Array.isArray(raw) ? raw : [];
+}
+
+function EvidenceCard({ citation, index, highlighted, onSelect }) {
   const [expanded, setExpanded] = useState(false);
   const longExcerpt = (citation.excerpt || "").length > 220;
 
   return (
     <div
-      className={`rounded-[12px] border p-4 transition-colors ${
+      role="button"
+      tabIndex={0}
+      aria-pressed={highlighted}
+      onClick={onSelect}
+      onKeyDown={(event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          onSelect?.();
+        }
+      }}
+      className={`cursor-pointer rounded-[12px] border p-4 transition-colors ${
         highlighted
           ? "border-[#1463f3] bg-[#f4f8ff] shadow-[0_2px_8px_rgba(20,99,243,0.1)]"
-          : "border-[#e3e9f2] bg-[#fafcff]"
+          : "border-[#e3e9f2] bg-[#fafcff] hover:border-[#b7d3fc]"
       }`}
     >
       <div className="flex items-start justify-between gap-2">
@@ -66,14 +81,24 @@ function EvidenceCard({ citation, index, highlighted }) {
         “{citation.excerpt}”
       </p>
 
-      <div className="mt-3 flex items-center justify-between gap-2 border-t border-[#e3e9f2] pt-2">
-        <span className="truncate font-mono text-[10.5px] text-[#64748b]" title={citation.chunk_id}>
-          {citation.chunk_id}
-        </span>
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#e3e9f2] pt-2">
+        <div className="min-w-0 space-y-0.5 font-mono text-[10.5px] text-[#64748b]">
+          {citation.document_id && (
+            <p className="truncate" title={citation.document_id}>
+              doc: {citation.document_id}
+            </p>
+          )}
+          <p className="truncate" title={citation.chunk_id}>
+            chunk: {citation.chunk_id}
+          </p>
+        </div>
         {longExcerpt && (
           <button
             type="button"
-            onClick={() => setExpanded((prev) => !prev)}
+            onClick={(event) => {
+              event.stopPropagation();
+              setExpanded((prev) => !prev);
+            }}
             className="inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold text-[#1463f3] hover:text-[#0e52d4]"
           >
             {expanded ? "Collapse" : "Expand"}
@@ -91,6 +116,7 @@ function EvidenceCard({ citation, index, highlighted }) {
 
 export default function RAGAssistant() {
   const { showToast } = useToast();
+  const nextMessageIdRef = useRef(1);
   const [health, setHealth] = useState(null);
   const [healthError, setHealthError] = useState(null);
   const [query, setQuery] = useState("");
@@ -135,14 +161,21 @@ export default function RAGAssistant() {
     setAsking(true);
     try {
       const data = await askRagAssistant(trimmed, topK);
-      const id = `${Date.now()}-${messages.length}`;
+      const citations = Array.isArray(data?.citations) ? data.citations : [];
+      const normalizedResponse = { ...data, citations };
+      const id = `msg-${Date.now()}-${nextMessageIdRef.current}`;
+      nextMessageIdRef.current += 1;
       const timestamp = new Date().toLocaleTimeString([], {
         hour: "2-digit",
         minute: "2-digit",
       });
-      setMessages((prev) => [...prev, { id, query: trimmed, response: data, timestamp }]);
+
+      setMessages((prev) => [
+        ...prev,
+        { id, query: trimmed, response: normalizedResponse, timestamp },
+      ]);
       setActiveMessageId(id);
-      setActiveChunkId(data.citations?.[0]?.chunk_id || null);
+      setActiveChunkId(citations[0]?.chunk_id || null);
       setQuery("");
     } catch (err) {
       setRequestError(extractApiError(err));
@@ -165,6 +198,13 @@ export default function RAGAssistant() {
     showToast({ title: "Conversation cleared", tone: "info", duration: 2500 });
   };
 
+  const handleFocusMessage = (messageId) => {
+    const target = messages.find((m) => m.id === messageId);
+    setActiveMessageId(messageId);
+    const citations = getMessageCitations(target);
+    setActiveChunkId(citations[0]?.chunk_id || null);
+  };
+
   const handleSelectCitation = (messageId, chunkId) => {
     setActiveMessageId(messageId);
     setActiveChunkId(chunkId);
@@ -175,7 +215,9 @@ export default function RAGAssistant() {
     messages.find((m) => m.id === activeMessageId) ||
     messages[messages.length - 1] ||
     null;
-  const activeCitations = activeEntry?.response?.citations || [];
+  const activeCitations = getMessageCitations(activeEntry);
+  const selectedIsInsufficient =
+    activeEntry && activeCitations.length === 0;
 
   return (
     <div className="space-y-5">
@@ -267,8 +309,8 @@ export default function RAGAssistant() {
                     key={entry.id}
                     entry={entry}
                     isActiveMessage={activeEntry?.id === entry.id}
-                    activeChunkId={activeChunkId}
-                    onFocusMessage={setActiveMessageId}
+                    activeChunkId={activeEntry?.id === entry.id ? activeChunkId : null}
+                    onFocusMessage={handleFocusMessage}
                     onSelectCitation={handleSelectCitation}
                   />
                 ))}
@@ -445,19 +487,24 @@ export default function RAGAssistant() {
               <div className="rounded-[12px] border border-dashed border-[#cdd6e5] bg-[#f8fbff] px-4 py-10 text-center">
                 <FileText className="mx-auto h-6 w-6 text-[#94a3b8]" aria-hidden="true" />
                 <p className="mt-2.5 text-[13px] font-semibold text-[#334155]">
-                  No supporting sources yet
+                  {selectedIsInsufficient
+                    ? "No supporting evidence for this answer"
+                    : "No supporting sources yet"}
                 </p>
                 <p className="mt-1 text-[12px] text-[#64748b]">
-                  Citations and exact document excerpts will appear here after asking a question.
+                  {selectedIsInsufficient
+                    ? "The uploaded documents did not provide citable passages for the selected response."
+                    : "Citations and exact document excerpts will appear here after asking a question."}
                 </p>
               </div>
             ) : (
               activeCitations.map((citation, index) => (
                 <EvidenceCard
-                  key={citation.chunk_id}
+                  key={`${activeEntry.id}-${citation.chunk_id}`}
                   citation={citation}
                   index={index}
                   highlighted={activeChunkId === citation.chunk_id}
+                  onSelect={() => handleSelectCitation(activeEntry.id, citation.chunk_id)}
                 />
               ))
             )}
