@@ -1,5 +1,9 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import apiClient, { extractApiError, resolveApiBaseUrl } from "../services/api";
+import apiClient, {
+  extractApiError,
+  resolveApiBaseUrl,
+  resolveApiDocsUrl,
+} from "../services/api";
 import { fetchAllHealthChecks, HEALTH_ENDPOINTS } from "../services/healthService";
 
 describe("Production API base URL normalization & health probes", () => {
@@ -24,6 +28,18 @@ describe("Production API base URL normalization & health probes", () => {
     );
     expect(resolveApiBaseUrl("http://localhost:8000/api/v1")).toBe(
       "http://localhost:8000/api/v1"
+    );
+  });
+
+  it("derives the FastAPI Swagger /docs URL from the configured API base URL", () => {
+    expect(resolveApiDocsUrl("https://opsflo.onrender.com/api/v1")).toBe(
+      "https://opsflo.onrender.com/docs"
+    );
+    expect(resolveApiDocsUrl("https://opsflo.onrender.com/")).toBe(
+      "https://opsflo.onrender.com/docs"
+    );
+    expect(resolveApiDocsUrl("http://localhost:8000/api/v1")).toBe(
+      "http://localhost:8000/docs"
     );
   });
 

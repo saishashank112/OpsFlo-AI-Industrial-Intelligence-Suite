@@ -32,6 +32,17 @@ export function resolveApiBaseUrl(rawUrl) {
 
 export const API_BASE_URL = resolveApiBaseUrl(import.meta.env.VITE_API_BASE_URL);
 
+/**
+ * Derive FastAPI Swagger UI URL (`/docs`) from the configured API base URL
+ * so production links point to Render instead of localhost.
+ */
+export function resolveApiDocsUrl(apiBaseUrl = API_BASE_URL) {
+  const root = resolveApiBaseUrl(apiBaseUrl).replace(/\/api\/v1$/i, "");
+  return `${root}/docs`;
+}
+
+export const API_DOCS_URL = resolveApiDocsUrl(API_BASE_URL);
+
 const apiClient = axios.create({
   baseURL: API_BASE_URL,
   // 45s timeout accommodates cold starts on free-tier hosts such as Render

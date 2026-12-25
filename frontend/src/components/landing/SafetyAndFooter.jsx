@@ -10,6 +10,7 @@ import {
   Workflow,
 } from "lucide-react";
 import BrandMark from "../common/BrandMark";
+import { API_DOCS_URL } from "../../services/api";
 
 const SAFETY_PILLARS = [
   {
@@ -173,7 +174,7 @@ export default function SafetyAndFooter() {
                   <li><Link to="/status" className="hover:text-white">System Status</Link></li>
                   <li>
                     <a
-                      href="http://localhost:8000/docs"
+                      href={API_DOCS_URL}
                       target="_blank"
                       rel="noreferrer"
                       className="hover:text-white"

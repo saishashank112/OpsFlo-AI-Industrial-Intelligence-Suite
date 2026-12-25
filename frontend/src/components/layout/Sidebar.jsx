@@ -15,6 +15,7 @@ import {
   X,
 } from "lucide-react";
 import BrandMark from "../common/BrandMark";
+import { API_DOCS_URL } from "../../services/api";
 import { SidebarBlueprint } from "../common/IndustrialArtwork";
 
 const PRIMARY_ITEMS = [
@@ -111,7 +112,7 @@ function SidebarContent({ collapsed, onToggleCollapse, onClose, onNavigate }) {
             </li>
             <li>
               <a
-                href="http://localhost:8000/docs"
+                href={API_DOCS_URL}
                 target="_blank"
                 rel="noreferrer"
                 title={collapsed ? "API Docs (Swagger)" : undefined}
